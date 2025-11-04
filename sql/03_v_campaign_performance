@@ -1,0 +1,38 @@
+-- ===============================================================
+-- Cel: KPI marketingowe per kampania (na podstawie mv_attributed_orders)
+-- ===============================================================
+
+CREATE SCHEMA IF NOT EXISTS analytics;
+DROP VIEW IF EXISTS analytics.v_campaign_performance;
+
+CREATE VIEW analytics.v_campaign_performance AS
+WITH sessions_per_campaign AS (
+    SELECT 
+        campaign_id,
+        COUNT(DISTINCT session_id) AS sessions
+    FROM public.sessions
+    WHERE campaign_id IS NOT NULL
+    GROUP BY campaign_id
+),
+orders_per_campaign AS (
+    SELECT 
+        campaign_id,
+        COUNT(DISTINCT order_id) AS conversions,
+        SUM(total_amount)::numeric(18,2) AS revenue
+    FROM analytics.mv_attributed_orders
+    GROUP BY campaign_id
+)
+SELECT
+    c.campaign_id,
+    c.campaign_name,
+    c.channel,
+    c.spend,
+    COALESCE(s.sessions, 0) AS sessions,
+    COALESCE(o.conversions, 0) AS conversions,
+    COALESCE(o.revenue, 0)::numeric(18,2) AS revenue,
+    ROUND(COALESCE(o.revenue, 0) / NULLIF(c.spend, 0), 2) AS roas,
+    ROUND(COALESCE(o.conversions, 0)::numeric / NULLIF(s.sessions, 0) * 100, 2) AS conversion_rate_pct
+FROM public.campaigns c
+LEFT JOIN sessions_per_campaign s USING (campaign_id)
+LEFT JOIN orders_per_campaign o USING (campaign_id)
+ORDER BY roas DESC NULLS LAST;

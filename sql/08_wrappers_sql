@@ -1,0 +1,24 @@
+-- ==============================================================
+-- Cel: Wrappery do Power BI na materialized views i widoki
+-- ==============================================================
+SET search_path TO analytics, public;
+
+
+CREATE OR REPLACE VIEW analytics.v_mv_attributed_orders AS
+SELECT * FROM analytics.mv_attributed_orders;
+
+
+CREATE OR REPLACE VIEW analytics.v_mv_monthly_channel AS
+SELECT * FROM analytics.mv_monthly_channel;
+
+
+CREATE OR REPLACE VIEW analytics.v_pbi_campaign_performance AS
+SELECT * FROM analytics.v_campaign_performance;
+
+
+CREATE OR REPLACE VIEW analytics.v_dim_campaigns AS
+SELECT * FROM public.campaigns;
+
+
+CREATE OR REPLACE VIEW analytics.v_dim_users AS
+SELECT * FROM public.users;
